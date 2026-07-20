@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rekurson — автоматизация: боты, парсеры, интеграции</title>
+<style>
+  :root{
+    --bg:#0e1013; --card:#171a1f; --card-2:#1e222a; --line:#2a2f38;
+    --tx:#e9ecf1; --tx-dim:#a2abb8; --acc:#f5a623; --acc-soft:rgba(245,166,35,.13);
+    --ok:#4ec97f;
+  }
+  *{box-sizing:border-box}
+  img{max-width:100%;height:auto}
+  body{margin:0;background:var(--bg);color:var(--tx);
+       font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+       -webkit-text-size-adjust:100%}
+  .wrap{max-width:840px;margin:0 auto;padding:28px 18px 64px}
+  a{color:var(--acc)}
+
+  /* ---------- шапка ---------- */
+  header{padding:14px 0 30px;border-bottom:1px solid var(--line);margin-bottom:34px}
+  .brand{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .brand img{width:56px;height:56px;border-radius:14px;flex:0 0 auto}
+  .brand h1{margin:0;font-size:26px;letter-spacing:.2px}
+  .brand .role{margin:2px 0 0;color:var(--tx-dim);font-size:14px}
+  .lede{margin:0;font-size:17px;color:var(--tx)}
+  .lede b{color:var(--acc);font-weight:600}
+  .skills{margin:18px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:7px}
+  .skills li{font-size:13px;color:var(--tx-dim);background:var(--card);
+             border:1px solid var(--line);border-radius:99px;padding:4px 11px}
+
+  /* ---------- кейс ---------- */
+  .case{margin:0 0 54px}
+  .case-head{margin-bottom:20px}
+  .tag{display:inline-block;font-size:12px;letter-spacing:.6px;text-transform:uppercase;
+       color:var(--acc);background:var(--acc-soft);border-radius:5px;padding:3px 9px;margin-bottom:10px}
+  .case h2{margin:0 0 8px;font-size:22px;line-height:1.3}
+  .case .sub{margin:0;color:var(--tx-dim);font-size:15px}
+
+  .pain{background:var(--card);border-left:3px solid var(--line);
+        border-radius:0 10px 10px 0;padding:13px 16px;margin:18px 0 26px;
+        color:var(--tx-dim);font-size:15px}
+  .pain b{color:var(--tx);font-weight:600}
+
+  /* ---------- схема сценария (вертикальная цепочка) ---------- */
+  .flow{margin:0}
+  .node{background:var(--card);border:1px solid var(--line);border-radius:14px;
+        overflow:hidden}
+  .node img{display:block;width:100%;height:auto}
+  .node .cap{padding:10px 14px;font-size:13px;color:var(--tx-dim);
+             border-top:1px solid var(--line);background:var(--card-2)}
+  .step{display:flex;gap:12px;align-items:flex-start;padding:14px 0 14px 20px;position:relative}
+  .step::before{content:"";position:absolute;left:9px;top:0;bottom:0;width:2px;background:var(--line)}
+  .step::after{content:"";position:absolute;left:4px;bottom:8px;width:0;height:0;
+               border:6px solid transparent;border-top-color:var(--acc)}
+  .step .n{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--acc);
+           color:#171a1f;font-size:13px;font-weight:700;display:flex;align-items:center;
+           justify-content:center;margin-top:1px}
+  .step p{margin:0;font-size:14.5px;color:var(--tx-dim)}
+  .step p b{color:var(--tx);font-weight:600}
+
+  /* ---------- галерея карточек ---------- */
+  .shots{display:grid;grid-template-columns:1fr;gap:16px;margin:0}
+  .shot{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .shot img{display:block;width:100%;height:auto}
+  .shot .cap{padding:10px 14px;font-size:13px;color:var(--tx-dim);
+             border-top:1px solid var(--line);background:var(--card-2)}
+
+  /* ---------- терминал ---------- */
+  .term{background:#0b0d10;border:1px solid var(--line);border-radius:12px;
+        padding:14px 16px;overflow-x:auto;margin:0}
+  .term pre{margin:0;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+            color:#c8d2de;white-space:pre-wrap;overflow-wrap:anywhere}
+  .term .hl{color:var(--acc)}
+  .term .dim{color:#6b7686}
+
+  /* ---------- результат ---------- */
+  .result{margin:22px 0 0;background:var(--card);border:1px solid var(--line);
+          border-radius:12px;padding:16px 18px}
+  .result h3{margin:0 0 10px;font-size:14px;letter-spacing:.5px;text-transform:uppercase;
+             color:var(--ok)}
+  .result ul{margin:0;padding-left:19px}
+  .result li{margin:0 0 6px;font-size:15px;color:var(--tx-dim)}
+  .result li b{color:var(--tx);font-weight:600}
+
+  /* ---------- футер ---------- */
+  footer{border-top:1px solid var(--line);padding-top:26px;color:var(--tx-dim);font-size:15px}
+  footer h2{margin:0 0 14px;font-size:19px;color:var(--tx)}
+  footer ol{margin:0 0 20px;padding-left:20px}
+  footer li{margin:0 0 7px}
+  .note{font-size:13px;color:#79828f;margin:0}
+
+  /* ---------- десктоп ---------- */
+  @media (min-width:720px){
+    .wrap{padding:40px 24px 80px}
+    .brand h1{font-size:31px}
+    .case h2{font-size:25px}
+    .shots{grid-template-columns:1fr 1fr;gap:18px}
+    .flow{max-width:560px}
+    .step p{font-size:15px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand">
+    <img src="{{IMG:showcase/brand/avatar_lead_bot.png}}" alt="">
+    <div>
+      <h1>Rekurson</h1>
+      <p class="role">Автоматизация: Telegram-боты, AI, парсинг, интеграции</p>
+    </div>
+  </div>
+  <p class="lede">Автоматизирую то, что вы делаете руками. Результат считаю в часах, которые вы
+    перестали тратить: бот отвечает клиентам сам и зовёт вас только там, где нужен человек.
+    <b>Работающее демо покажу до оплаты.</b></p>
+  <ul class="skills">
+    <li>Python</li><li>Telegram Bot API</li><li>Claude / GPT</li>
+    <li>Google Sheets API</li><li>requests · BeautifulSoup · Playwright</li>
+  </ul>
+</header>
+
+<!-- ===================== КЕЙС 1 ===================== -->
+<section class="case">
+  <div class="case-head">
+    <span class="tag">Кейс 1 · бот приёма заявок</span>
+    <h2>Клиент пишет одним сообщением — вы получаете готовую строку таблицы</h2>
+    <p class="sub">Ниже — реальный сценарий из демо-бота, шаг за шагом.</p>
+  </div>
+
+  <p class="pain"><b>Как обычно:</b> бот-анкета душит вопросами «Введите имя… Введите телефон…»,
+    и на каждом шаге кто-то отваливается. Заявки приходят в личку вперемешку с вопросами,
+    телефон переспрашивается по три раза.</p>
+
+  <div class="flow">
+    <div class="node">
+      <img src="{{IMG:showcase/nodes/lead_01_описание.jpg}}" alt="Экран описания бота">
+      <div class="cap">Клиент открывает бота и сразу видит правила игры — анкеты не будет</div>
+    </div>
+
+    <div class="step"><span class="n">1</span>
+      <p><b>Свободная форма вместо анкеты.</b> Клиент пишет как привык — одним сообщением,
+         своими словами.</p></div>
+
+    <div class="node">
+      <img src="{{IMG:showcase/nodes/lead_02_свободный_текст.jpg}}" alt="Сообщение клиента в свободной форме">
+      <div class="cap">Одна фраза — никаких пошаговых вопросов</div>
+    </div>
+
+    <div class="step"><span class="n">2</span>
+      <p><b>ИИ разбирает текст.</b> Из сообщения вытаскиваются имя, телефон и суть задачи.
+         Бот доспрашивает <i>только</i> то, чего действительно не хватило, и подтверждает уже
+         распознанное — «Записал телефон и задачу. Осталось уточнить: имя».</p></div>
+
+    <div class="node">
+      <img src="{{IMG:showcase/nodes/lead_03_сводка.jpg}}" alt="Сводка заявки с кнопками подтверждения">
+      <div class="cap">Сводка на проверку: любое поле можно исправить кнопкой</div>
+    </div>
+
+    <div class="step"><span class="n">3</span>
+      <p><b>Клиент подтверждает сам.</b> Телефон уже нормализован и проверен —
+         кривой номер до заявки не доедет.</p></div>
+
+    <div class="node">
+      <img src="{{IMG:showcase/nodes/lead_04_отправлено.jpg}}" alt="Подтверждение отправки заявки">
+      <div class="cap">Заявка ушла: клиенту — подтверждение, вам — уведомление и строка в таблице</div>
+    </div>
+  </div>
+
+  <div class="result">
+    <h3>Что получает бизнес</h3>
+    <ul>
+      <li>Заявка из одного сообщения клиента превращается в <b>структурированную строку Google Таблицы</b> с проверенным телефоном.</li>
+      <li>Ни одного «введите ваше имя» — <b>меньше отвалов</b> на форме.</li>
+      <li>Уведомление менеджеру приходит <b>мгновенно</b>, поля настраиваются под бизнес (бюджет, адрес, срок).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== КЕЙС 2 ===================== -->
+<section class="case">
+  <div class="case-head">
+    <span class="tag">Кейс 2 · AI-бот поддержки</span>
+    <h2>Отвечает клиентам по вашей базе знаний — а чего не знает, передаёт оператору</h2>
+    <p class="sub">Демо: интернет-магазин, база из 5 разделов и 21 темы.</p>
+  </div>
+
+  <p class="pain"><b>Как обычно:</b> клиенты задают одни и те же вопросы — доставка, оплата,
+    возврат, гарантия. Каждый ответ съедает минуты сотрудника, а ночью и в выходные вопросы
+    висят без ответа.</p>
+
+  <div class="shots">
+    <div class="shot">
+      <img src="{{IMG:ai-support-bot/screens/01_описание_и_старт.jpg}}" alt="Описание бота поддержки">
+      <div class="cap">Бот честно объявляет свои границы: чего не знает — отдаёт человеку</div>
+    </div>
+    <div class="shot">
+      <img src="{{IMG:ai-support-bot/screens/02_меню_и_ответ_по_доставке.jpg}}" alt="Меню тем и ответ по доставке">
+      <div class="cap">Кнопочное меню по темам: ответ приходит из базы, а не из интернета</div>
+    </div>
+    <div class="shot">
+      <img src="{{IMG:ai-support-bot/screens/03_свободный_вопрос.jpg}}" alt="Свободный вопрос клиента">
+      <div class="cap">Вопрос своими словами — не по кнопке и не по шаблону</div>
+    </div>
+    <div class="shot">
+      <img src="{{IMG:ai-support-bot/screens/04_ответ_по_базе_знаний.jpg}}" alt="Развёрнутый ответ по базе знаний">
+      <div class="cap">Ответ собран из ваших условий: порядок, сроки, деньги — по пунктам</div>
+    </div>
+    <div class="shot">
+      <img src="{{IMG:ai-support-bot/screens/05_действие_смена_адреса.jpg}}" alt="Сценарий смены адреса доставки">
+      <div class="cap">Не только справка: бот доводит до действия — принял и сохранил адрес</div>
+    </div>
+    <div class="shot">
+      <img src="{{IMG:ai-support-bot/screens/06_эскалация_оператору.jpg}}" alt="Эскалация вопроса оператору">
+      <div class="cap">Сбой на стороне бизнеса — бот не выдумывает, а зовёт оператора</div>
+    </div>
+  </div>
+
+  <div class="result">
+    <h3>Что получает бизнес</h3>
+    <ul>
+      <li>Типовой вопрос закрывается <b>без человека и за секунды</b>, в том числе ночью.</li>
+      <li>Себестоимость ответа — <b>около 0,5 ₽</b>: тысяча обращений в месяц стоит сотни рублей.</li>
+      <li>Вопросы мимо базы <b>не теряются</b> — уходят оператору и попадают в отчёт: готовый список пробелов вашей базы знаний.</li>
+      <li>Базу знаний правите сами — это обычные текстовые файлы, программист не нужен.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== КЕЙС 3 ===================== -->
+<section class="case">
+  <div class="case-head">
+    <span class="tag">Кейс 3 · мониторинг цен</span>
+    <h2>Цена конкурента изменилась — вы узнаёте в тот же час, а не через неделю</h2>
+    <p class="sub">Живой прогон демо-скрипта: сайт проверен, изменение поймано, ложных тревог нет.</p>
+  </div>
+
+  <p class="pain"><b>Как обычно:</b> конкурент уронил цену — вы поняли это по упавшим продажам
+    через неделю. Или наоборот: ловите скидку и руками открываете одну и ту же страницу каждый день.</p>
+
+  <div class="term"><pre><span class="dim"># первый запуск — запомнил цену</span>
+INFO: книга (books.toscrape.com): первая цена 51.77 — запомнил
+INFO: Проверено 1 товаров, изменений: 0
+
+<span class="dim"># цена на странице изменилась</span>
+INFO: <span class="hl">АЛЕРТ</span>: 📉 подешевел: книга (books.toscrape.com)
+      60 → 51.77
+      books.toscrape.com/catalogue/a-light-in-the-attic
+INFO: Проверено 1 товаров, изменений: 1
+
+<span class="dim"># проверка снова, цена та же — тишина, никакого спама</span>
+INFO: Проверено 1 товаров, изменений: 0</pre></div>
+
+  <div class="result">
+    <h3>Что получает бизнес</h3>
+    <ul>
+      <li>Уведомление в Telegram <b>только когда цена изменилась</b>: что подешевело, старая и новая цена, ссылка.</li>
+      <li><b>Любой сайт</b> без входа по паролю — товар задаётся парой «ссылка + место цены на странице».</li>
+      <li>Русские и западные форматы цен разбираются одинаково: «12 990 ₽», «1.299,00 руб.», «£51.77».</li>
+      <li>История всех замеров копится в таблице — <b>динамика открывается в Excel</b>.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== ФУТЕР ===================== -->
+<footer>
+  <h2>Как я работаю</h2>
+  <ol>
+    <li>Вы описываете процесс своими словами — я отвечаю, что здесь автоматизируется, за сколько и сколько часов в неделю вернёт.</li>
+    <li>Делаю работающую версию и показываю демо — вы тыкаете сами.</li>
+    <li>Правки по факту, сдача с инструкцией: менять тексты и базу знаний сможете без программиста.</li>
+  </ol>
+  <p class="note">Все переписки на этой странице — из демо-ботов на тестовых данных.
+    Реальные контакты клиентов здесь не показываются и в примеры не попадают.</p>
+</footer>
+
+</div>
+</body>
+</html>
